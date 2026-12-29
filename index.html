@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dirty Dialogues MCP server: AI agent access to your agency chats</title><meta name="description" content="Connect Claude, ChatGPT or Cursor to your Dirty Dialogues agency: hosted MCP server with 360+ tools for chats, fans, PPV, mass DMs, shifts and analytics.">
+<meta name="google-site-verification" content="JkDTN9OVqAGoVCRPaUAOxEEJehqdoRCUQ57aIFtNAws">
+<link rel="canonical" href="https://dirtydialogues-crm.github.io/">
+<meta property="og:title" content="Dirty Dialogues MCP server: AI agent access to your agency chats"><meta property="og:description" content="Connect Claude, ChatGPT or Cursor to your Dirty Dialogues agency: hosted MCP server with 360+ tools for chats, fans, PPV, mass DMs, shifts and analytics."><meta property="og:type" content="website">
+<style>
+:root{--ink:#1c1622;--muted:#5d5566;--line:#e6e1ea;--bg:#fcfbfd;--accent:#c2185b;--code:#f3eff6}
+@media (prefers-color-scheme:dark){:root{--ink:#eee9f2;--muted:#a79fb0;--line:#332c3a;--bg:#16121a;--accent:#f06292;--code:#221c28}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 22px}header{padding-top:34px}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--accent);text-decoration:none}nav a{margin-right:18px;color:var(--muted)}
+h1{font-size:2.1rem;line-height:1.2;margin:.6em 0 .3em;text-wrap:balance}h2{font-size:1.4rem;margin-top:2.2em;text-wrap:balance}h3{font-size:1.08rem;margin-top:1.6em}
+p,li{max-width:68ch}a{color:var(--accent)}code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-radius:6px}
+code{padding:.1em .35em}pre{padding:14px 16px;overflow-x:auto;border:1px solid var(--line)}
+.lead{font-size:1.15rem;color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl{overflow-x:auto}.ro{font-size:12px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.rw{color:var(--accent);border-color:var(--accent)}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:60px;padding-top:18px;padding-bottom:40px}
+</style></head><body>
+<header><a class="brand" href="/">Dirty Dialogues · Developers</a>
+<nav><a href="/">MCP server</a><a href="/tools/">Tool reference</a><a href="https://github.com/Dirtydialogues-CRM">GitHub</a></nav></header>
+<main>
+<h1>Dirty Dialogues MCP server: connect your AI agent to your agency's chats</h1>
+<p class="lead">The Dirty Dialogues MCP server lets Claude, ChatGPT, Cursor or any other MCP client work inside your Dirty Dialogues agency: read live chats, answer fans, check sales, run mass DMs and manage teams and shifts. It is a hosted server, so there is nothing to install.</p>
+<p><a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">Dirty Dialogues</a> is chat and CRM software for OnlyFans and creator agencies: one shared inbox across 20+ platforms, selling from the chat, and sales tracked per chatter, shift and model. The MCP server exposes that same agency to your AI agent, with 353+ tools.</p>
+
+<h2>At a glance</h2>
+<table><tr><th>Endpoint</th><td><code>https://mcp.dirtydialogues.com/mcp</code></td></tr>
+<tr><th>Transport</th><td>Streamable HTTP (remote MCP server)</td></tr>
+<tr><th>Authentication</th><td>Header <code>x-api-key</code> with a Dirty Dialogues API key</td></tr>
+<tr><th>Official MCP Registry</th><td><code>com.dirtydialogues/crm</code></td></tr>
+<tr><th>Tools</th><td>353+ (chats, fans, PPV and sales, vault, mass DMs, automated messages, scripts, teams, shifts, analytics, AI agents)</td></tr></table>
+
+<h2>1. Create an API key</h2>
+<p>In Dirty Dialogues, open <strong>Settings → API keys</strong> and create a key. A key belongs to one agency (organisation) and carries scopes such as <code>chats:read</code>, <code>chats:write</code> or <code>analytics:read</code>. Give your agent a key with only the scopes it needs: a reporting agent needs read scopes only, an agent that answers fans also needs <code>chats:write</code>.</p>
+<p>Treat the key like a password. Anyone with it can act in your agency within its scopes.</p>
+
+<h2>2. Add the server to your client</h2>
+<h3>Claude Code</h3>
+<pre>claude mcp add --transport http dirtydialogues https://mcp.dirtydialogues.com/mcp \
+  --header "x-api-key: YOUR_API_KEY"</pre>
+<h3>Cursor, Windsurf and other clients with remote-server support</h3>
+<pre>{
+  "mcpServers": {
+    "dirtydialogues": {
+      "url": "https://mcp.dirtydialogues.com/mcp",
+      "headers": { "x-api-key": "YOUR_API_KEY" }
+    }
+  }
+}</pre>
+<h3>Claude Desktop (via mcp-remote)</h3>
+<pre>{
+  "mcpServers": {
+    "dirtydialogues": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.dirtydialogues.com/mcp",
+               "--header", "x-api-key:YOUR_API_KEY"]
+    }
+  }
+}</pre>
+
+<h2>3. Start with whoami</h2>
+<p>The first call an agent should make is <code>whoami</code>. It returns the agency the key belongs to and the scopes it has, so the agent knows what it is allowed to do before it tries. Then a typical session looks like this:</p>
+<ol><li><code>list_chats</code>: the chats that are live right now.</li>
+<li><code>list_content_for_chat</code>: the vault content available for that fan's platform.</li>
+<li><code>send_chat_message</code>: send one or more messages into the chat, in order.</li></ol>
+
+<h2>What agencies use it for</h2>
+<ul><li><strong>Daily reporting:</strong> ask "what did each team earn this year, and how did yesterday's shifts go?" and get the answer from team revenue and shift analytics.</li>
+<li><strong>Answering and selling:</strong> an agent drafts or sends replies and attaches PPV from the vault, within the scopes you gave it.</li>
+<li><strong>Campaigns:</strong> build mass DMs, automated messages and sequences, and check their delivery analytics.</li>
+<li><strong>Team admin:</strong> add users, set commission, assign models and platforms, and plan shifts.</li>
+<li><strong>AI chatters:</strong> list and configure the AI agents in your agency.</li></ul>
+
+<h2>Tool groups</h2>
+<div class="tbl"><table><tr><th>Group</th><th>Tools</th><th>Examples</th></tr><tr><td>Mass DMs &amp; automated messages</td><td>30</td><td>list_automated_messages, create_automated_message, update_automated_message, delete_automated_message…</td></tr><tr><td>Scripts &amp; templates</td><td>32</td><td>list_chat_templates, list_chat_template_sends, create_chat_template_send, list_ppv_scripts…</td></tr><tr><td>Banned words &amp; safety</td><td>1</td><td>mute_chat…</td></tr><tr><td>AI features</td><td>24</td><td>generate_model_link, list_ai_agents, get_ai_agent, create_ai_agent…</td></tr><tr><td>Analytics &amp; reports</td><td>24</td><td>get_team_revenue, get_shift_analytics, get_chat_insights, get_organisation_analytics…</td></tr><tr><td>PPV, sales &amp; payouts</td><td>42</td><td>list_commission_overrides, set_commission_overrides, delete_commission_override, get_chat_ppv_timeline…</td></tr><tr><td>Vault &amp; content</td><td>49</td><td>list_content_for_chat, list_vault_content, sync_vault_content, get_content_by_url…</td></tr><tr><td>Teams, users &amp; shifts</td><td>21</td><td>list_organisation_users, add_organisation_user, update_organisation_user, remove_organisation_user…</td></tr><tr><td>Fans &amp; customer lists</td><td>17</td><td>submit_chat_hot_note, get_chat_labels, assign_chat_labels, create_label…</td></tr><tr><td>Models &amp; platforms</td><td>32</td><td>list_chatsite_assignments, set_chatsite_assignments, bind_model_chatter, get_assigned_models_for_chatter…</td></tr><tr><td>Chats &amp; messages</td><td>28</td><td>list_chats, list_recent_notifications, list_all_notifications, send_chat_message…</td></tr><tr><td>Account, keys &amp; other</td><td>53</td><td>whoami, get_f2f_target_groups_support, get_organisation_todos, get_organisation_settings…</td></tr></table></div>
+<p>Every tool, with what it does and whether it only reads or also changes data: <a href="/tools/">full tool reference</a>.</p>
+
+<h2>Safety</h2>
+<ul><li>Each tool is marked read-only or write in its MCP annotations, so clients can ask for confirmation before a write.</li>
+<li>A key only reaches its own agency, and only within its scopes.</li>
+<li>Revoke a key at any time in <strong>Settings → API keys</strong>.</li></ul>
+
+<h2>Example code</h2>
+<p>Want to see how a local MCP wrapper works? <a href="/dirtydialogues-mcp/">dirtydialogues-mcp</a> is a small MIT-licensed TypeScript example, alongside example repos for a <a href="https://github.com/Dirtydialogues-CRM/onlyfans-chat-autoresponder-example">chat autoresponder</a> and <a href="https://github.com/Dirtydialogues-CRM/onlyfans-mass-dm-automation-example">mass-DM automation</a>.</p>
+
+<h2>Get access</h2>
+<p>You need a Dirty Dialogues agency account. The <a href="https://dirtydialogues.com/start?utm_source=github-pages&amp;utm_medium=docs">14-day free trial</a> needs no credit card. Questions about the API: see the <a href="https://help.dirtydialogues.com/">help center</a>.</p>
+</main>
+<footer>Dirty Dialogues developer docs, maintained by the Dirty Dialogues team. Product: <a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">dirtydialogues.com</a> · <a href="https://help.dirtydialogues.com/">Help center</a></footer>
+</body></html>
