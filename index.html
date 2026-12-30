@@ -22,14 +22,15 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 <main>
 <h1>Dirty Dialogues MCP server: connect your AI agent to your agency's chats</h1>
 <p class="lead">The Dirty Dialogues MCP server lets Claude, ChatGPT, Cursor or any other MCP client work inside your Dirty Dialogues agency: read live chats, answer fans, check sales, run mass DMs and manage teams and shifts. It is a hosted server, so there is nothing to install.</p>
-<p><a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">Dirty Dialogues</a> is chat and CRM software for OnlyFans and creator agencies: one shared inbox across 20+ platforms, selling from the chat, and sales tracked per chatter, shift and model. The MCP server exposes that same agency to your AI agent, with 334 tools.</p>
+<p><a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">Dirty Dialogues</a> is chat and CRM software for OnlyFans and creator agencies: one shared inbox across 20+ platforms, selling from the chat, and sales tracked per chatter, shift and model. The MCP server exposes that same agency to your AI agent, with 353 tools for an agency API key (as of 30-12-2026).</p>
+<p><em>Independent software; not affiliated with OnlyFans or any other platform. 18+ only.</em></p>
 
 <h2>At a glance</h2>
 <table><tr><th>Endpoint</th><td><code>https://mcp.dirtydialogues.com/mcp</code></td></tr>
 <tr><th>Transport</th><td>Streamable HTTP (remote MCP server)</td></tr>
 <tr><th>Authentication</th><td>Header <code>x-api-key</code> with a Dirty Dialogues API key</td></tr>
 <tr><th>Official MCP Registry</th><td><code>com.dirtydialogues/crm</code></td></tr>
-<tr><th>Tools</th><td>334 (chats, fans, PPV and sales, vault, mass DMs, automated messages, scripts, teams, shifts, analytics, AI agents)</td></tr></table>
+<tr><th>Tools</th><td>353 tools for an agency API key, as of 30-12-2026 (chats, fans, PPV and sales, vault, mass DMs, automated messages, scripts, teams, shifts, analytics, AI agents)</td></tr></table>
 
 <h2>1. Create an API key</h2>
 <p>In Dirty Dialogues, open <strong>Settings → API keys</strong> and create a key. A key belongs to one agency (organisation) and carries scopes such as <code>chats:read</code>, <code>chats:write</code> or <code>analytics:read</code>. Give your agent a key with only the scopes it needs: a reporting agent needs read scopes only, an agent that answers fans also needs <code>chats:write</code>.</p>
@@ -74,18 +75,23 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 
 <h2>Tool groups</h2>
 <div class="tbl"><table><tr><th>Group</th><th>Tools</th><th>Examples</th></tr><tr><td>Mass DMs &amp; automated messages</td><td>30</td><td>list_automated_messages, create_automated_message, update_automated_message, delete_automated_message…</td></tr><tr><td>Scripts &amp; templates</td><td>32</td><td>list_chat_templates, list_chat_template_sends, create_chat_template_send, list_ppv_scripts…</td></tr><tr><td>Banned words &amp; safety</td><td>1</td><td>mute_chat…</td></tr><tr><td>AI features</td><td>24</td><td>generate_model_link, list_ai_agents, get_ai_agent, create_ai_agent…</td></tr><tr><td>Analytics &amp; reports</td><td>23</td><td>get_team_revenue, get_shift_analytics, get_chat_insights, get_organisation_analytics…</td></tr><tr><td>PPV, sales &amp; payouts</td><td>34</td><td>list_commission_overrides, set_commission_overrides, delete_commission_override, get_chat_ppv_timeline…</td></tr><tr><td>Vault &amp; content</td><td>49</td><td>list_content_for_chat, list_vault_content, sync_vault_content, get_content_by_url…</td></tr><tr><td>Teams, users &amp; shifts</td><td>21</td><td>list_organisation_users, add_organisation_user, update_organisation_user, remove_organisation_user…</td></tr><tr><td>Fans &amp; customer lists</td><td>17</td><td>submit_chat_hot_note, get_chat_labels, assign_chat_labels, create_label…</td></tr><tr><td>Models &amp; platforms</td><td>29</td><td>list_chatsite_assignments, set_chatsite_assignments, bind_model_chatter, get_assigned_models_for_chatter…</td></tr><tr><td>Chats &amp; messages</td><td>28</td><td>list_chats, list_recent_notifications, list_all_notifications, send_chat_message…</td></tr><tr><td>Account, keys &amp; other</td><td>46</td><td>whoami, get_f2f_target_groups_support, get_organisation_todos, get_organisation_settings…</td></tr></table></div>
-<p>Every tool, with what it does and whether it only reads or also changes data: <a href="/tools/">full tool reference</a>.</p>
+<p>The groups above count the 334 tools listed in the <a href="/tools/">tool reference</a>, with what each does and whether it only reads or also changes data. The other 19 agency-key tools (7 added on 30-12-2026, 12 not listed there yet) are in the server's live <code>tools/list</code>, which is always the authoritative catalogue. The server lists 391 tools in total; 38 of them need a reseller partner key.</p>
 
 <h2>Safety</h2>
-<ul><li>Each tool is marked read-only or write in its MCP annotations, so clients can ask for confirmation before a write.</li>
+<ul><li>Each tool is marked read-only or write in its MCP annotations, so clients can ask for confirmation before a write. Annotations are hints, not enforcement: keep your client's approval prompt on for writes.</li>
+<li>Sends are real and immediate, with no dry run: <code>send_chat_message</code>, <code>send_ppv</code>, <code>request_tip</code> and the mass-DM tools reach real fans.</li>
+<li>A key with only read scopes cannot call any send or delete tool. Use one wherever you can.</li>
 <li>A key only reaches its own agency, and only within its scopes.</li>
 <li>Revoke a key at any time in <strong>Settings → API keys</strong>.</li></ul>
 
 <h2>Example code</h2>
-<p>Want to see how a local MCP wrapper works? <a href="/dirtydialogues-mcp/">dirtydialogues-mcp</a> is a small MIT-licensed TypeScript example, alongside example repos for a <a href="https://github.com/Dirtydialogues-CRM/onlyfans-chat-autoresponder-example">chat autoresponder</a> and <a href="https://github.com/Dirtydialogues-CRM/onlyfans-mass-dm-automation-example">mass-DM automation</a>.</p>
+<p>Two small MIT-licensed examples that use only documented endpoints:</p>
+<ul><li><a href="https://github.com/Dirtydialogues-CRM/dd-ai-reply-with-approval">dd-ai-reply-with-approval</a> (Node/TypeScript): drafts a reply with <code>generate_chat_ai_reply</code> and sends it only after a human types <code>y</code>.</li>
+<li><a href="https://github.com/Dirtydialogues-CRM/dd-mini-crm-dashboard">dd-mini-crm-dashboard</a> (Node + HTML): a read-only local dashboard of chats, fans and sales.</li></ul>
+<p>Calling the REST API without MCP: base <code>https://api.dirtydialogues.com/api/v1.0</code>, header <code>x-api-key</code>. The full reference is <a href="https://api.dirtydialogues.com/skill.md">skill.md</a>. Setup notes are also in the <a href="/dirtydialogues-mcp/">dirtydialogues-mcp</a> repository.</p>
 
 <h2>Get access</h2>
-<p>You need a Dirty Dialogues agency account. You can <a href="https://dirtydialogues.com/start?utm_source=github-pages&amp;utm_medium=docs">start a 14-day free trial</a>. Questions about the API: see the <a href="https://help.dirtydialogues.com/">help center</a>.</p>
+<p>You need a Dirty Dialogues agency account. You can <a href="https://dirtydialogues.com/start?utm_source=github-pages&amp;utm_medium=docs">start a 14-day trial, starts when you add a card</a>. 18+ only. Questions about the API: see the <a href="https://help.dirtydialogues.com/">help center</a>.</p>
 </main>
-<footer>Dirty Dialogues developer docs, maintained by the Dirty Dialogues team. Product: <a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">dirtydialogues.com</a> · <a href="https://help.dirtydialogues.com/">Help center</a></footer>
+<footer>Dirty Dialogues developer docs, maintained by the Dirty Dialogues team. Product: <a href="https://dirtydialogues.com/?utm_source=github-pages&amp;utm_medium=docs">dirtydialogues.com</a> · <a href="https://help.dirtydialogues.com/">Help center</a><br>Independent software; not affiliated with OnlyFans or any other platform. 18+ only.</footer>
 </body></html>
